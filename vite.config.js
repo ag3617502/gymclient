@@ -7,6 +7,6 @@ export default defineConfig({
   server: {
     port: 5173,
     // Same-origin API calls in dev, so the httpOnly SameSite=Strict cookie just works.
-    proxy: { '/api': 'https://gymserver-mauve.vercel.app/' },
+    proxy: { '/api': 'https://gymserver-6sbrudh20-ag3617502-5064s-projects.vercel.app' },
   },
 });
