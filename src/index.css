@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bebas Neue', 'Inter', sans-serif;
+
+  --color-ink: #0a0a0b;
+  --color-surface: #141417;
+  --color-surface-2: #1b1b1f;
+  --color-line: #2a2a30;
+  --color-muted: #9c9ca3;
+  --color-fg: #efeff1;
+
+  --color-volt: #c6ff00;
+  --color-volt-dim: #9ccc00;
+  --color-blaze: #ff6b1a;
+
+  /* Status (fee alert bands) — always paired with an icon + label */
+  --color-critical: #ff4d4f;
+  --color-serious: #ff8a3d;
+  --color-warning: #fbc02d;
+  --color-good: #2bd45a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(1200px 500px at 100% -10%, rgba(198, 255, 0, 0.06), transparent 60%),
+    radial-gradient(900px 400px at -10% 110%, rgba(255, 107, 26, 0.05), transparent 60%);
+  background-attachment: fixed;
+}
+
+.font-display {
+  letter-spacing: 0.04em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Diagonal "gym floor" stripe used on the auth screen and accents */
+.hazard {
+  background-image: repeating-linear-gradient(-45deg, var(--color-volt) 0 10px, var(--color-ink) 10px 20px);
+}
+
+/* Dark native controls */
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a30;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-volt);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
