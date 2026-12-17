@@ -6,24 +6,35 @@ import { api, errorMessage } from '../lib/api';
  * Ignores out-of-order responses so fast filter changes never show stale data.
  */
 export function useFetch(url, params) {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(Boolean(url));
+  const [state, setState] = useState({ url, data: null, error: null, loading: Boolean(url) });
   const reqId = useRef(0);
   const key = JSON.stringify(params || {});
 
   const load = useCallback(async () => {
-    if (!url) return;
+    if (!url) {
+      reqId.current += 1;
+      setState({ url: null, data: null, error: null, loading: false });
+      return;
+    }
     const id = ++reqId.current;
-    setLoading(true);
-    setError(null);
+    setState((prev) => ({
+      url,
+      data: prev.url === url ? prev.data : null,
+      error: null,
+      loading: true,
+    }));
     try {
       const res = await api.get(url, { params: JSON.parse(key) });
-      if (id === reqId.current) setData(res.data);
+      if (id === reqId.current) setState({ url, data: res.data, error: null, loading: false });
     } catch (err) {
-      if (id === reqId.current) setError(errorMessage(err));
-    } finally {
-      if (id === reqId.current) setLoading(false);
+      if (id === reqId.current) {
+        setState((prev) => ({
+          url,
+          data: prev.url === url ? prev.data : null,
+          error: errorMessage(err),
+          loading: false,
+        }));
+      }
     }
   }, [url, key]);
 
@@ -31,7 +42,13 @@ export function useFetch(url, params) {
     load();
   }, [load]);
 
-  return { data, error, loading, reload: load };
+  const sameUrl = state.url === url;
+  return {
+    data: sameUrl ? state.data : null,
+    error: sameUrl ? state.error : null,
+    loading: sameUrl ? state.loading : Boolean(url),
+    reload: load,
+  };
 }
 
 /** Debounces a fast-changing value (search boxes). */

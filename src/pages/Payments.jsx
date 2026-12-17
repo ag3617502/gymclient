@@ -30,7 +30,7 @@ const COLUMNS = {
     { label: 'Member', value: (r) => r.member?.name },
     { label: 'Code', value: (r) => r.member?.memberCode },
     { label: 'Phone', value: (r) => r.member?.phone },
-    { label: 'Plans', value: (r) => r.plans.map((p) => `${p.planName} x${p.times}`).join('; ') },
+    { label: 'Plans', value: (r) => (r.plans || []).map((p) => `${p.planName} x${p.times}`).join('; ') },
     { label: 'Purchases', value: (r) => r.purchases },
     { label: 'Months bought', value: (r) => r.totalMonths },
     { label: 'Total billed', value: (r) => r.totalBilled },
@@ -62,7 +62,8 @@ const COLUMNS = {
 
 export default function Payments() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') || 'spend';
+  const rawTab = params.get('tab');
+  const tab = ENDPOINT[rawTab] ? rawTab : 'spend';
   const [search, setSearch] = useState('');
   const q = useDebounced(search);
   const [exporting, setExporting] = useState(false);
@@ -203,7 +204,7 @@ export default function Payments() {
       <Card>
         {loading && !data ? (
           <Spinner />
-        ) : !data?.items.length ? (
+        ) : !data?.items?.length ? (
           <Empty icon={Receipt} title="No records match these filters" />
         ) : (
           <>
@@ -245,7 +246,7 @@ export default function Payments() {
                       </Td>
                       <Td className="whitespace-normal">
                         <div className="flex flex-wrap gap-1.5">
-                          {r.plans.map((p) => (
+                          {(r.plans || []).map((p) => (
                             <Badge key={p.planName} tone="volt">
                               {p.planName} ×{p.times}
                             </Badge>
