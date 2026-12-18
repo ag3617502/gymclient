@@ -1,8 +1,10 @@
 import axios from 'axios';
 
+const baseURL = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+
 /** Single axios instance. Auth is an httpOnly cookie, so no token handling in JS. */
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL,
   withCredentials: true,
   timeout: 20000,
 });
@@ -15,7 +17,7 @@ export const setUnauthorizedHandler = (fn) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 && !err.config.url.startsWith('/auth/')) onUnauthorized();
+    if (err.response?.status === 401 && !err.config?.url?.startsWith('/auth/')) onUnauthorized();
     return Promise.reject(err);
   },
 );
